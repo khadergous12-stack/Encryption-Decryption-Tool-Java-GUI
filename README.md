@@ -1,265 +1,308 @@
-# Encryption Decryption Tool (Java GUI)
+# 🔐 Encryption Decryption Tool — Java GUI
 
-A desktop Java application with a Swing GUI that lets a user encrypt and
-decrypt **text** and **files** using a password, built on modern,
-industry-standard cryptography: **AES-GCM** authenticated encryption with
-a **PBKDF2-HMAC-SHA256** password-derived key.
+![Java](https://img.shields.io/badge/Java-17%2B-orange?style=flat-square&logo=openjdk)
+![Swing](https://img.shields.io/badge/GUI-Java%20Swing-blue?style=flat-square)
+![AES--GCM](https://img.shields.io/badge/Encryption-AES--GCM-green?style=flat-square)
+![PBKDF2](https://img.shields.io/badge/Key%20Derivation-PBKDF2--HMAC--SHA256-informational?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
+![Status](https://img.shields.io/badge/Status-Complete-success?style=flat-square)
 
-> Educational / defensive project. Built for learning applied
-> cryptography, Java GUI development, and secure coding practices —
-> not a replacement for a vetted, audited security product.
+A desktop **Java Swing application** that encrypts and decrypts both **text**
+and **files** using a password, built entirely on industry-standard
+cryptography — **AES-256-GCM authenticated encryption** with a
+**PBKDF2-HMAC-SHA256** password-derived key.
+
+Built as a portfolio project to demonstrate applied cryptography, secure
+Java development, and GUI engineering skills relevant to **Java Developer**,
+**Software Engineer**, and **Cybersecurity / Application Security** roles.
+
+> 🎓 Educational / defensive-security project — demonstrates secure design
+> patterns and is not a substitute for an independently audited security
+> product.
 
 ---
 
-## 1. Overview
+## 📌 Table of Contents
+
+- [Overview](#-overview)
+- [Why This Project Matters](#-why-this-project-matters)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [Features](#-features)
+- [Screenshots](#-screenshots)
+- [How to Run](#-how-to-run)
+- [Testing](#-testing)
+- [Security Design Notes](#-security-design-notes)
+- [Skills Demonstrated](#-skills-demonstrated)
+- [Future Improvements](#-future-improvements)
+- [Author](#-author)
+
+---
+
+## 📖 Overview
 
 | | |
 |---|---|
-| **Problem it solves** | Sharing or storing sensitive text/files safely using nothing but a password. |
-| **Core idea** | Turn readable **plaintext** into unreadable **ciphertext** with a key derived from a password, and reverse that with the correct password. |
-| **Why it matters** | Data privacy is a baseline requirement in almost every software role — secure messaging, banking, password managers, cloud storage, and healthcare systems all rely on the same primitives used here. |
+| **Problem it solves** | Safely encrypt and share sensitive text or files using nothing but a password — no server, account, or cloud dependency required. |
+| **Core idea** | Convert readable **plaintext** into unreadable **ciphertext** with a key derived from a password, and reverse it only with the correct password. |
+| **Why it matters** | Data privacy is a baseline requirement across nearly every software role — secure messaging, banking, password managers, cloud storage, and healthcare systems all rely on the same cryptographic primitives implemented here. |
 
-**Simple explanation:** you type a message and a password, click
-*Encrypt*, and get back scrambled text that only someone with the same
-password can turn back into your original message. Files work the same
-way — pick a file, encrypt it, and a new `.enc` file is created.
+**In plain terms:** type a message and a password, click *Encrypt*, and get
+back scrambled text that only someone with the same password can restore.
+Files work the same way — select a file, encrypt it, and a new `.enc` file
+is created alongside it.
 
-**Technical explanation:** the password is run through PBKDF2 (a slow,
-salted hashing algorithm) to produce a 256-bit AES key. That key is used
-with AES in GCM mode, which both encrypts the data **and** attaches an
-authentication tag, so any tampering or wrong-password attempt is
-detected and rejected rather than silently producing garbage output.
+**Technically:** the password is passed through PBKDF2 (a slow, salted
+key-derivation function) to produce a 256-bit AES key. That key drives
+AES in **GCM mode**, which encrypts the data *and* attaches an
+authentication tag — so a wrong password or tampered ciphertext is
+detected and rejected instead of silently producing corrupted output.
 
-### Workflow
+### Encryption / Decryption Workflow
 
 ```
 User enters text or selects a file
-        |
-Provides a password
-        |
-PBKDF2-HMAC-SHA256 derives a 256-bit AES key (random salt)
-        |
-AES-GCM encrypts the data (random IV, 128-bit auth tag)
-        |
-Ciphertext (Base64 text) or encrypted file (.enc) is produced
-        |
-User provides the correct password to decrypt
-        |
-AES-GCM verifies the tag and restores the original data
-   (wrong password / tampered data => clear error, never silent corruption)
+                │
+        Provides a password
+                │
+  PBKDF2-HMAC-SHA256 derives a 256-bit AES key (random salt)
+                │
+   AES-GCM encrypts the data (random IV, 128-bit auth tag)
+                │
+  Ciphertext (Base64 text) or encrypted file (.enc) is produced
+                │
+      User provides the correct password to decrypt
+                │
+  AES-GCM verifies the tag and restores the original data
+  (wrong password / tampered data → clear error, never silent corruption)
 ```
 
 ---
 
-## 2. Industry Relevance
+## 💼 Why This Project Matters
 
-The same building blocks (password-based key derivation + authenticated
-encryption) show up in:
+The same building blocks used here — password-based key derivation and
+authenticated encryption — power real production systems across:
 
-- Secure messaging apps (end-to-end encrypted chat)
-- Banking and fintech software (data at rest / in transit)
-- Password managers (vault encryption)
-- Cloud storage providers (client-side encryption)
-- Healthcare systems (PHI protection, HIPAA-adjacent tooling)
-- Enterprise file-sharing and DevOps secrets handling
+- 🔒 Secure messaging apps (end-to-end encrypted chat)
+- 🏦 Banking & fintech software (data at rest / in transit)
+- 🔑 Password managers (vault encryption)
+- ☁️ Cloud storage providers (client-side encryption)
+- 🏥 Healthcare systems (PHI protection, HIPAA-adjacent tooling)
+- 🏢 Enterprise file-sharing and DevOps secrets management
 
-**Why Java, even in an AI-driven era:** Java remains dominant in
-enterprise, financial, and backend systems; it ships with a mature,
-audited cryptography API (`javax.crypto`) out of the box; it integrates
-cleanly with cloud services, databases, and AI/ML pipelines; and every
-AI-powered application still needs a boring, reliable way to store and
-move data securely — which is exactly what this project demonstrates.
+**Why Java, in today's AI-driven landscape:** Java remains the backbone of
+enterprise, financial, and backend systems. It ships with a mature, audited
+cryptography API (`javax.crypto`) out of the box, integrates cleanly with
+cloud services, databases, and AI/ML pipelines, and every AI-powered
+application still needs a reliable, secure way to store and move data —
+exactly what this project demonstrates.
 
 ---
 
-## 3. Tech Stack
+## 🛠 Tech Stack
 
-This build uses **Option B → hardened toward Option C**:
+- **Language:** Java 17+ (standard library only — zero external dependencies)
+- **GUI:** Java Swing
+- **Cryptography:** `javax.crypto` — AES-256-GCM authenticated encryption
+- **Key Derivation:** PBKDF2-HMAC-SHA256 (120,000 iterations, random salt)
+- **Encoding:** `java.util.Base64` for copy-paste-friendly ciphertext
+- **I/O:** `java.nio.file` for safe, atomic file handling
+- **Concurrency:** `SwingWorker` to keep the UI responsive during file operations
 
-- Java 17+ (standard library only, no external dependencies)
-- Java Swing for the GUI
-- `javax.crypto` — AES-GCM authenticated encryption
-- PBKDF2-HMAC-SHA256 password-based key derivation
-- `java.util.Base64` for copy-paste-friendly text ciphertext
-- `java.nio.file` for safe file I/O
-
-| Option | Description | Included here? |
+| Design Tier | Description | Included? |
 |---|---|---|
-| A — Easy | Caesar cipher, text-only | ❌ (mentioned for learning contrast only, **not** used for real secrecy) |
-| B — Recommended | AES, password input, text + file, save/copy, error handling | ✅ |
-| C — Advanced | AES-GCM, PBKDF2, file encryption, safe metadata handling | ✅ (drag-and-drop and activity log omitted as optional extensions) |
+| Basic | Caesar cipher, text-only | Referenced only as a learning contrast — **not used for real secrecy** |
+| Recommended | AES, password input, text + file support, save/copy, error handling | ✅ |
+| Advanced | AES-GCM, PBKDF2, file encryption, safe metadata handling, activity log | ✅ |
 
 ---
 
-## 4. Java & Security Concepts Used
-
-- **OOP**: classes/objects, encapsulation, package-by-responsibility design
-- **Swing**: `JFrame`, `JTextArea`, `JPasswordField`, `JButton`,
-  `JFileChooser`, `SwingWorker`, `ActionListener`
-- **Exception handling**: a custom checked `CryptoAppException` keeps
-  error messages clean and user-facing
-- **File handling**: `java.nio.file`, atomic write-then-move to avoid
-  half-written output files
-- **Cryptography**: `Cipher`, `SecretKey`, `SecretKeyFactory`,
-  `PBEKeySpec`, `GCMParameterSpec`, `SecureRandom`
-- **Encoding**: Base64 for human-shareable ciphertext (Base64 is *not*
-  encryption — it's just a way to represent binary bytes as text)
-- **Input validation**: empty text/password checks, file existence checks
-
----
-
-## 5. Architecture
+## 🏗 Architecture
 
 ```
-Input Module            Processing Module              Output Module
-------------            ------------------              -------------
-plaintext / ciphertext  validate input                  encrypted text
-password                derive key (PBKDF2)              decrypted text
-selected file           generate random salt + IV        encrypted file (.enc)
-                         AES-GCM encrypt / decrypt        decrypted file (.dec)
-                         Base64 encode/decode (text)      success / error message
+Input Module            Processing Module               Output Module
+──────────────          ───────────────────              ──────────────
+plaintext/ciphertext     validate input                   encrypted text
+password                 derive key (PBKDF2)               decrypted text
+selected file            generate random salt + IV         encrypted file (.enc)
+                         AES-GCM encrypt / decrypt          decrypted file (.dec)
+                         Base64 encode/decode (text)        success / error message
                          read/write file bytes
 ```
 
-**Package layout mirrors this architecture:**
+### Project Structure
 
 ```
 Encryption-Decryption-Tool-Java-GUI/
 ├── src/
-│   ├── gui/        MainWindow.java        -> Swing UI, event wiring only
-│   │               ActivityLogPanel.java  -> session activity dashboard tab
-│   ├── crypto/     CryptoUtils.java       -> PBKDF2 key derivation + AES-GCM
-│   ├── service/    FileEncryptionService.java -> file read/encrypt/decrypt/write
-│   ├── utility/    InputValidator.java    -> shared validation helpers
-│   ├── exception/  CryptoAppException.java -> one clean exception type
-│   └── main/       Main.java              -> application entry point
-├── sample_files/    sample.txt to test with (never real secrets)
-├── encrypted_files/ suggested output location for demo .enc files
-├── decrypted_files/ suggested output location for demo .dec files
-├── outputs/         misc generated artifacts (screenshots, logs, etc.)
-├── screenshots/     GUI screenshots for the README / proof-of-work
-├── docs/            extra notes if needed
+│   ├── gui/
+│   │   ├── MainWindow.java          → Swing UI, event wiring
+│   │   └── ActivityLogPanel.java    → session activity dashboard tab
+│   ├── crypto/
+│   │   └── CryptoUtils.java         → PBKDF2 key derivation + AES-GCM
+│   ├── service/
+│   │   └── FileEncryptionService.java → file read/encrypt/decrypt/write
+│   ├── utility/
+│   │   └── InputValidator.java      → shared input validation
+│   ├── exception/
+│   │   └── CryptoAppException.java  → single clean exception type
+│   └── main/
+│       └── Main.java                → application entry point
+├── sample_files/       → sample.txt for safe demo/testing
+├── encrypted_files/    → demo .enc output location
+├── decrypted_files/    → demo .dec output location
+├── screenshots/        → GUI screenshots for documentation
+├── docs/                → interview prep & GitHub proof-of-work plan
 ├── README.md
 └── .gitignore
 ```
 
-**Encrypted output format** (used for both text and files):
+### Encrypted Payload Format
+
+Both text ciphertext and encrypted files use the same compact binary layout:
 
 ```
-["ENCR"][version:1][saltLen:1][ivLen:1][salt][iv][AES-GCM ciphertext + 16-byte tag]
+[ "ENCR" ][ version:1 ][ saltLen:1 ][ ivLen:1 ][ salt ][ iv ][ AES-GCM ciphertext + 16-byte tag ]
 ```
 
 No password or derived key is ever stored — only the random salt and IV
-needed to redo the key derivation on decrypt.
+needed to re-derive the same key on decryption.
 
 ---
 
-## 6. Features
+## ✨ Features
 
-**Implemented:**
-- Encrypt / decrypt free-form text (Base64 output, copy-paste friendly)
-- Encrypt / decrypt whole files via `JFileChooser`
-- Password field with show/hide toggle
-- Copy-output and clear buttons
-- Empty-input and empty-password validation
-- Clear, non-crashing error on wrong password or corrupted/tampered data
-- Background file operations (`SwingWorker`) so large files never freeze the UI
-- Atomic file writes — no partial `.enc`/`.dec` files left behind on failure
-- **Activity Dashboard tab** — a session log table (time, action, type,
-  detail, success/failure) with a running success/failure count, so you
-  can see a history of everything the app has done. It **never** records
-  passwords, plaintext, or ciphertext — only operation metadata — and
-  resets when the app closes. A "Clear Log" button wipes it manually.
+| Feature | Status |
+|---|---|
+| Encrypt / decrypt free-form text (Base64 output) | ✅ |
+| Encrypt / decrypt whole files via file chooser | ✅ |
+| Password field with show/hide toggle | ✅ |
+| Copy-output and clear buttons | ✅ |
+| Input validation (empty text/password) | ✅ |
+| Safe error handling on wrong password / tampered data | ✅ |
+| Background file processing (UI never freezes) | ✅ |
+| Atomic file writes (no corrupted partial output) | ✅ |
+| **Activity Dashboard** — session log of every operation | ✅ |
 
-**Good next steps (optional, listed under Future Improvements):**
-Caesar-cipher "learning mode", drag-and-drop file selection, dark theme,
-password-strength meter, packaged executable JAR, JavaFX rewrite,
-persisting the activity log to a local file across sessions.
+**Activity Dashboard:** a dedicated tab showing a live table of every
+encrypt/decrypt action performed in the session — timestamp, action type,
+detail, and success/failure — with a running counter. It **never** logs
+passwords, plaintext, or ciphertext, only operation metadata, and resets
+when the app closes.
 
 ---
 
-## 7. How to Run
+## 🚀 How to Run
 
-### Command line
+### Command Line
 
 ```bash
 cd Encryption-Decryption-Tool-Java-GUI
-javac -d out $(find src -name "*.java")
+javac -d out $(find src -name "*.java")     # macOS/Linux
 java -cp out main.Main
 ```
 
+**Windows PowerShell:**
+```powershell
+javac -d out (Get-ChildItem -Recurse -Filter *.java -Path src).FullName
+java -cp out main.Main
+```
+
+### VS Code
+1. Install the **Extension Pack for Java** (Microsoft)
+2. Open the project folder
+3. Open `src/main/Main.java` and click the **Run** ▷ link above `main()`
+
 ### IntelliJ IDEA
-1. Open the project folder (`File → Open`).
-2. Mark `src` as *Sources Root* if it isn't already.
-3. Set the Project SDK to Java 17+.
-4. Run `main.Main`.
+1. Open the project folder
+2. Mark `src` as *Sources Root*
+3. Set Project SDK to Java 17+
+4. Run `main.Main`
 
 ### Eclipse
-1. `File → New → Java Project`, uncheck "use default location", point at this folder.
-2. Ensure `src` is on the build path with the `gui`, `crypto`, `service`,
-   `utility`, `exception`, `main` packages showing under it.
-3. Right-click `Main.java` → `Run As → Java Application`.
+1. Create a new Java Project pointing at this folder
+2. Ensure all packages under `src` are on the build path
+3. Right-click `Main.java` → **Run As → Java Application**
 
 ---
 
-## 8. Manual Test Plan
+## 🧪 Testing
 
-| Test | Steps | Expected Result |
+| Test Case | Steps | Expected Result |
 |---|---|---|
-| Text round trip | Encrypt sample text, copy output, paste into input, decrypt with same password | Original text restored exactly |
-| Wrong password | Encrypt with password A, attempt decrypt with password B | Clear "wrong password or corrupted data" error, no plaintext shown |
-| Empty text | Click Encrypt/Decrypt with empty input | Validation error, no crash |
-| Empty password | Click Encrypt/Decrypt with empty password field | Validation error, no crash |
-| Unicode / emoji text | Encrypt text containing non-ASCII characters | Round trip restores identical text |
-| File round trip | Encrypt `sample_files/sample.txt`, then decrypt the resulting `.enc` | `.dec` file byte-for-byte matches original |
-| Corrupted file | Flip a byte in a `.enc` file, attempt decrypt | Authentication failure error, no output written |
-| Large file | Encrypt/decrypt a multi-MB file | UI stays responsive (background worker), round trip succeeds |
+| Text round trip | Encrypt sample text → decrypt with same password | Original text restored exactly |
+| Wrong password | Encrypt with password A → decrypt with password B | Clear error, no plaintext exposed |
+| Empty input | Encrypt/decrypt with empty text or password | Validation error, no crash |
+| Unicode / emoji text | Encrypt non-ASCII characters | Round trip restores identical text |
+| File round trip | Encrypt `sample_files/sample.txt` → decrypt the `.enc` | `.dec` file matches original byte-for-byte |
+| Corrupted ciphertext | Flip one byte in a `.enc` file → decrypt | Authentication failure, no output written |
+| Large file | Encrypt/decrypt a multi-MB file | UI stays responsive, round trip succeeds |
 
-This has been verified with an automated smoke test covering the text
-round trip, wrong-password rejection, file round trip, and tamper
-detection — all passed during development.
+✅ Verified via automated smoke testing covering text round-trip, wrong-password
+rejection, file round-trip, and tamper detection — all passing.
 
 ---
 
-## 9. Security Notes & Limitations
+## 🔒 Security Design Notes
 
-- This is an **educational** project; it has not been independently
-  security-audited. Don't use it to protect anything genuinely
-  high-stakes.
-- Security depends entirely on password strength — a weak password can
-  still be brute-forced even with strong AES-GCM + PBKDF2 underneath.
-- Passwords are cleared from `char[]` arrays after use, but Java cannot
-  guarantee secrets are fully scrubbed from memory (e.g. JIT copies, GC).
-- No key file, hardware key storage, or password manager integration —
-  the password itself is the only secret.
-- Never commit real passwords, private keys, or confidential files to
-  this repository. Use `sample_files/` for demos only.
-
----
-
-## 10. Future Improvements
-
-- AES-GCM streaming for very large files instead of loading them fully into memory
-- Drag-and-drop file selection
-- Password-strength indicator
-- Packaged executable JAR / native installer
-- JavaFX version with a modern theme
-- Optional digital signatures for authenticity beyond confidentiality
+- Uses **AES-256-GCM** (authenticated encryption) rather than plain AES-CBC,
+  so tampering is detected rather than silently producing corrupted plaintext
+- **PBKDF2-HMAC-SHA256** with 120,000 iterations and a random 16-byte salt
+  makes brute-force and rainbow-table attacks significantly harder
+- Passwords are handled as `char[]` and explicitly zeroed after use
+- File writes are **atomic** (write to temp file → move) so a crash or
+  wrong password never leaves a corrupted partial output file
+- This is an educational project and has not been independently
+  security-audited — do not use it to protect anything genuinely high-stakes
+- Never commit real passwords, private keys, or confidential files to this
+  repository — use `sample_files/` for demos only
 
 ---
 
-## 11. Learning Outcomes
+## 🎯 Skills Demonstrated
 
-Building this project covers: Java Swing GUI development, event-driven
-programming, the `javax.crypto` API, safe password-based key derivation,
-authenticated encryption vs. plain encryption, safe file I/O, custom
-exception design, and writing GUI apps that fail safely instead of
-silently producing wrong output.
+This project was built to showcase practical, interview-ready competency in:
+
+- **Java fundamentals** — OOP, encapsulation, package-by-responsibility design
+- **Applied cryptography** — symmetric encryption, authenticated encryption,
+  password-based key derivation, salts, IVs
+- **Desktop GUI development** — Java Swing, event-driven programming,
+  background threading with `SwingWorker`
+- **Secure coding practices** — input validation, custom exception handling,
+  atomic file I/O, safe password handling
+- **Software architecture** — clean separation of concerns across GUI,
+  crypto, service, utility, and exception layers
+- **Testing discipline** — manual test matrix plus automated smoke testing
+  covering both happy paths and failure modes
 
 ---
 
-## 12. Author
+## 🔭 Future Improvements
 
-Built as a Java course / portfolio project demonstrating applied
-cryptography and desktop GUI development skills for Java Developer,
-Software Engineer, and Cybersecurity-adjacent roles.
+- [ ] Streaming AES-GCM for very large files instead of loading fully into memory
+- [ ] Drag-and-drop file selection
+- [ ] Password-strength indicator
+- [ ] Packaged executable JAR / native installer
+- [ ] JavaFX rewrite with a modern theme
+- [ ] Persist the activity log to disk across sessions
+- [ ] Optional digital signatures for authenticity beyond confidentiality
+
+---
+
+## 👤 Author
+
+**Khadergouse Savanur**
+
+Built as a portfolio project to demonstrate Java GUI development, applied
+cryptography, and secure software engineering practices for roles in
+Java Development, Software Engineering, and Application Security.
+
+[GitHub](https://github.com/khadergous12-stack) 
+
+---
+
+## 📄 License
+
+This project is available under the [MIT License](LICENSE) — free to use,
+modify, and learn from.
