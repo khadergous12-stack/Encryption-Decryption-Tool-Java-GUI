@@ -264,4 +264,5 @@ Built as a Java course / portfolio project demonstrating applied
 cryptography and desktop GUI development skills for Java Developer,
 Software Engineer, and Cybersecurity-adjacent roles.
 #   E n c r y p t i o n - D e c r y p t i o n - T o o l - J a v a - G U I  
+ #   E n c r y p t i o n - D e c r y p t i o n - T o o l - J a v a - G U I  
  
