@@ -1,0 +1,4 @@
+This is a sample text file for testing the Encryption Decryption Tool.
+It contains multiple lines and a mix of characters: 12345 !@#$% 你好 🔐
+Feel free to encrypt this file with a password, then decrypt it again
+to confirm the tool correctly restores the original content.
